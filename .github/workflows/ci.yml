@@ -121,6 +121,9 @@ jobs:
       - name: Run TypeScript type check
         run: npx tsc -b
 
+      - name: Run frontend tests
+        run: npm run test
+
       - name: Build production bundle
         env:
           VITE_API_BASE_URL: https://api.example.com/api/v1

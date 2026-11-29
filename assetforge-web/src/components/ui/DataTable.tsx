@@ -56,10 +56,10 @@ export function DataTable<TData>({
   const rows = table.getRowModel().rows;
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
-          <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-semibold">
+          <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-xs uppercase text-slate-500 dark:text-slate-400 font-semibold">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
@@ -70,7 +70,7 @@ export function DataTable<TData>({
                         <button
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
-                          className="inline-flex items-center gap-1 hover:text-slate-800 transition-colors"
+                          className="inline-flex items-center gap-1 hover:text-slate-800 dark:hover:text-slate-100 transition-colors"
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
@@ -84,26 +84,26 @@ export function DataTable<TData>({
               </tr>
             ))}
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {loading ? (
               Array.from({ length: 5 }).map((_, idx) => (
                 <tr key={idx}>
                   <td colSpan={columns.length} className="px-4 py-4">
-                    <div className="h-4 bg-slate-100 rounded animate-pulse w-full" />
+                    <div className="h-4 bg-slate-100 dark:bg-slate-800 rounded animate-pulse w-full" />
                   </td>
                 </tr>
               ))
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-4 py-12 text-center text-slate-500">
+                <td colSpan={columns.length} className="px-4 py-12 text-center text-slate-500 dark:text-slate-400">
                   {emptyMessage}
                 </td>
               </tr>
             ) : (
               rows.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50/70 transition-colors">
+                <tr key={row.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-4 py-3 text-slate-700">
+                    <td key={cell.id} className="px-4 py-3 text-slate-700 dark:text-slate-300">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
@@ -116,10 +116,10 @@ export function DataTable<TData>({
 
       {/* Pagination Bar */}
       {serverPagination ? (
-        <div className="px-4 py-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
           <span>
-            Showing page <strong className="text-slate-700">{serverPagination.currentPage}</strong> of{' '}
-            <strong className="text-slate-700">{Math.max(1, serverPagination.lastPage)}</strong> ({serverPagination.total}{' '}
+            Showing page <strong className="text-slate-700 dark:text-slate-200">{serverPagination.currentPage}</strong> of{' '}
+            <strong className="text-slate-700 dark:text-slate-200">{Math.max(1, serverPagination.lastPage)}</strong> ({serverPagination.total}{' '}
             total records)
           </span>
           <div className="flex items-center gap-2">
@@ -143,10 +143,10 @@ export function DataTable<TData>({
         </div>
       ) : (
         table.getPageCount() > 1 && (
-          <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>
-              Page <strong className="text-slate-700">{table.getState().pagination.pageIndex + 1}</strong> of{' '}
-              <strong className="text-slate-700">{table.getPageCount()}</strong> ({data.length} records)
+              Page <strong className="text-slate-700 dark:text-slate-200">{table.getState().pagination.pageIndex + 1}</strong> of{' '}
+              <strong className="text-slate-700 dark:text-slate-200">{table.getPageCount()}</strong> ({data.length} records)
             </span>
             <div className="flex items-center gap-2">
               <Button

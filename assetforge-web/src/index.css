@@ -9,6 +9,86 @@ body {
   color: #0f172a;
 }
 
+html.dark body {
+  background-color: #020617;
+  color: #f1f5f9;
+}
+
+/* Consistent dark surface & typography overrides across authenticated workspace pages */
+.dark .app-authenticated .bg-white {
+  background-color: #0f172a;
+}
+
+.dark .app-authenticated .bg-slate-50 {
+  background-color: #1e293b;
+}
+
+.dark .app-authenticated .bg-slate-50\/60,
+.dark .app-authenticated .bg-slate-50\/70 {
+  background-color: rgba(30, 41, 59, 0.7);
+}
+
+.dark .app-authenticated .bg-slate-100 {
+  background-color: #1e293b;
+}
+
+.dark .app-authenticated .border-slate-200 {
+  border-color: #334155;
+}
+
+.dark .app-authenticated .border-slate-100 {
+  border-color: #1e293b;
+}
+
+.dark .app-authenticated .border-slate-300 {
+  border-color: #475569;
+}
+
+.dark .app-authenticated .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.dark .app-authenticated .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1e293b;
+}
+
+.dark .app-authenticated .text-slate-900 {
+  color: #f8fafc;
+}
+
+.dark .app-authenticated .text-slate-800 {
+  color: #e2e8f0;
+}
+
+.dark .app-authenticated .text-slate-700 {
+  color: #cbd5e1;
+}
+
+.dark .app-authenticated .text-slate-600 {
+  color: #94a3b8;
+}
+
+.dark .app-authenticated .text-slate-500 {
+  color: #94a3b8;
+}
+
+.dark .app-authenticated .hover\:bg-slate-50:hover,
+.dark .app-authenticated .hover\:bg-slate-50\/70:hover,
+.dark .app-authenticated .hover\:bg-slate-100:hover {
+  background-color: #1e293b;
+}
+
+.dark .app-authenticated .recharts-cartesian-axis-tick-value {
+  fill: #94a3b8;
+}
+
+.dark .app-authenticated .recharts-cartesian-grid line {
+  stroke: #334155;
+}
+
+.dark .app-authenticated .recharts-default-tooltip {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
 @media print {
   body * {
     visibility: hidden;
@@ -26,5 +106,6 @@ body {
     border: 1px solid #cbd5e1 !important;
     box-shadow: none !important;
     background: #ffffff !important;
+    color: #0f172a !important;
   }
 }

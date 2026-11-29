@@ -1,3 +1,5 @@
+export type ThemeMode = 'light' | 'dark' | 'system';
+
 export interface NamedEntity {
   id: string | number | null;
   name: string | null;
@@ -18,6 +20,7 @@ export interface User {
   team: { id: string | null; name?: string | null };
   roles: string[];
   permissions: string[];
+  theme_preference?: ThemeMode | null;
   created_at?: string;
   updated_at?: string;
 }
