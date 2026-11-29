@@ -33,8 +33,10 @@ export const LoginPage: React.FC = () => {
       await login(email.trim(), password);
       navigate(from, { replace: true });
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
-      if (!axiosErr.response) {
+      const axiosErr = err as {
+        response?: { status?: number; data?: { message?: string; errors?: Record<string, string[]> } };
+      };
+      if (!axiosErr.response || ((axiosErr.response.status ?? 0) >= 500 && !axiosErr.response.data?.message)) {
         setError('Unable to reach the AssetForge API server. Verify the backend is running and reachable.');
       } else {
         const validationMsg = axiosErr.response.data?.errors?.email?.[0];

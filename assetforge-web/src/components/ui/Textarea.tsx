@@ -11,7 +11,7 @@ export const Textarea: React.FC<TextareaProps> = ({ label, error, className, id,
   return (
     <div className="space-y-1">
       {label && (
-        <label htmlFor={textareaId} className="block text-xs font-medium text-slate-700">
+        <label htmlFor={textareaId} className="block text-xs font-medium text-slate-700 dark:text-slate-300">
           {label}
           {props.required && <span className="text-red-500 ml-0.5">*</span>}
         </label>
@@ -19,7 +19,7 @@ export const Textarea: React.FC<TextareaProps> = ({ label, error, className, id,
       <textarea
         id={textareaId}
         className={cn(
-          'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20',
+          'w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20',
           error && 'border-red-400',
           className
         )}
