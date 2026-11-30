@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ShieldCheck, Lock, Mail, AlertCircle, Loader2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
@@ -9,7 +9,25 @@ export const LoginPage: React.FC = () => {
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const requestedPath = (location.state as { from?: { pathname: string } } | null)?.from?.pathname;
+  const locationState = location.state as { from?: { pathname: string }; notice?: string } | null;
+  const requestedPath = locationState?.from?.pathname;
+  const [storedNotice] = useState<string | null>(() => {
+    try {
+      return sessionStorage.getItem('assetforge_login_notice');
+    } catch {
+      return null;
+    }
+  });
+  const noticeMessage = locationState?.notice ?? storedNotice ?? null;
+
+  useEffect(() => {
+    if (!storedNotice) return;
+    try {
+      sessionStorage.removeItem('assetforge_login_notice');
+    } catch {
+      // Ignore storage cleanup issues
+    }
+  }, [storedNotice]);
   const from =
     requestedPath && requestedPath !== '/' && requestedPath !== '/login' && requestedPath !== '/register'
       ? requestedPath
@@ -68,6 +86,16 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <form onSubmit={handleSubmit} className="p-8 space-y-5">
+          {noticeMessage && !error && (
+            <div
+              role="status"
+              className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs flex items-center gap-2"
+            >
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              <span>{noticeMessage}</span>
+            </div>
+          )}
+
           {error && (
             <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />

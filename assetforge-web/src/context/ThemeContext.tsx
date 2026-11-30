@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { ThemeMode } from '../types';
+import { extractApiError, updateThemePreference } from '../services/profileService';
 import { useAuth } from './useAuth';
 import { ThemeContext } from './useTheme';
 
@@ -28,6 +29,14 @@ function writeStoredUserTheme(userId: number, mode: ThemeMode): void {
   }
 }
 
+function removeStoredUserTheme(userId: number): void {
+  try {
+    localStorage.removeItem(getUserThemeStorageKey(userId));
+  } catch {
+    // Ignore storage removal errors cleanly
+  }
+}
+
 function getSystemPrefersDark(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return false;
@@ -36,9 +45,12 @@ function getSystemPrefersDark(): boolean {
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, updateUser } = useAuth();
   const [overridesByUser, setOverridesByUser] = useState<Record<number, ThemeMode>>({});
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(getSystemPrefersDark);
+  const [syncing, setSyncing] = useState<boolean>(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const requestSeqRef = useRef<number>(0);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -57,12 +69,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const activeUserId = isAuthenticated && user ? user.id : null;
   const backendPreference = isValidThemeMode(user?.theme_preference) ? user.theme_preference : null;
 
+  // Authoritative server preference takes precedence over stale browser cache once authenticated.
   const theme: ThemeMode =
     activeUserId === null
       ? 'light'
       : overridesByUser[activeUserId] ??
-        readStoredUserTheme(activeUserId) ??
         backendPreference ??
+        readStoredUserTheme(activeUserId) ??
         'light';
 
   const resolvedTheme: 'light' | 'dark' =
@@ -81,7 +94,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [resolvedTheme]);
 
   useEffect(() => {
-    if (activeUserId !== null && backendPreference && !readStoredUserTheme(activeUserId)) {
+    if (activeUserId !== null && backendPreference) {
       writeStoredUserTheme(activeUserId, backendPreference);
     }
   }, [activeUserId, backendPreference]);
@@ -91,13 +104,60 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (activeUserId === null) {
         return;
       }
+
+      const previousOverride = overridesByUser[activeUserId];
+      const previousStored = readStoredUserTheme(activeUserId);
+
       writeStoredUserTheme(activeUserId, mode);
       setOverridesByUser((prev) => ({
         ...prev,
         [activeUserId]: mode,
       }));
+      setSyncError(null);
+      setSyncing(true);
+
+      const seq = ++requestSeqRef.current;
+
+      Promise.resolve(updateThemePreference(mode))
+        .then((res) => {
+          if (seq !== requestSeqRef.current) return;
+          if (res?.user) {
+            updateUser(res.user);
+            setOverridesByUser((prev) => {
+              const next = { ...prev };
+              delete next[activeUserId];
+              return next;
+            });
+          } else if (user) {
+            updateUser({ ...user, theme_preference: mode });
+          }
+          setSyncing(false);
+        })
+        .catch((err: unknown) => {
+          if (seq !== requestSeqRef.current) return;
+
+          if (previousStored) {
+            writeStoredUserTheme(activeUserId, previousStored);
+          } else {
+            removeStoredUserTheme(activeUserId);
+          }
+
+          setOverridesByUser((prev) => {
+            const next = { ...prev };
+            if (previousOverride) {
+              next[activeUserId] = previousOverride;
+            } else {
+              delete next[activeUserId];
+            }
+            return next;
+          });
+
+          const parsed = extractApiError(err, 'Unable to save theme preference.');
+          setSyncError(parsed.message);
+          setSyncing(false);
+        });
     },
-    [activeUserId]
+    [activeUserId, overridesByUser, updateUser, user]
   );
 
   const toggleTheme = useCallback(() => {
@@ -115,6 +175,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         resolvedTheme,
         setTheme,
         toggleTheme,
+        syncing,
+        syncError,
       }}
     >
       {children}

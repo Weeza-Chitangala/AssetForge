@@ -4,6 +4,8 @@ namespace App\Observers;
 
 use App\Models\User;
 use App\Services\AuthService;
+use App\Services\ProfileService;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * UserObserver
@@ -51,5 +53,16 @@ class UserObserver
             'account_deleted',
             $causer instanceof User ? $causer : null
         );
+
+        if (is_string($user->avatar_path) && ProfileService::isSafeAvatarPath($user->avatar_path)) {
+            try {
+                $disk = Storage::disk((string) config('profile.avatar_disk', 'local'));
+                if ($disk->exists($user->avatar_path)) {
+                    $disk->delete($user->avatar_path);
+                }
+            } catch (\Throwable) {
+                // Avoid blocking account deletion if a stale avatar file cannot be removed.
+            }
+        }
     }
 }

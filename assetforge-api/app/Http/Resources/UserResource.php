@@ -9,13 +9,19 @@ class UserResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $avatarUrl = $this->avatarUrl();
+
         return [
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
             'employee_number' => $this->employee_number,
             'job_title' => $this->job_title,
+            'phone' => $this->phone,
             'status' => $this->status,
+            'avatar_url' => $avatarUrl,
+            'has_avatar' => $avatarUrl !== null,
+            'theme_preference' => $this->resolvedThemePreference(),
             'tenant' => [
                 'id' => $this->tenant_id,
                 'name' => $this->whenLoaded('tenant', fn() => $this->tenant?->name),

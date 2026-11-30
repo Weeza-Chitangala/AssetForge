@@ -78,5 +78,19 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(20)->by('login-ip:' . $ip),
             ];
         });
+
+        RateLimiter::for('profile-password', function (Request $request): Limit {
+            $userKey = $request->user()?->id ?? 'guest';
+            $ip = (string) ($request->ip() ?? 'unknown');
+
+            return Limit::perMinute(5)->by('profile-password:'.$userKey.'|'.$ip);
+        });
+
+        RateLimiter::for('profile-avatar', function (Request $request): Limit {
+            $userKey = $request->user()?->id ?? 'guest';
+            $ip = (string) ($request->ip() ?? 'unknown');
+
+            return Limit::perMinute(10)->by('profile-avatar:'.$userKey.'|'.$ip);
+        });
     }
 }
