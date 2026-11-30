@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Laptop,
@@ -20,6 +20,7 @@ import { useAuth } from '../../context/useAuth';
 import api from '../../services/api';
 import { cn } from '../../lib/utils';
 import { ThemeModeSelector, ThemeToggle } from '../ui/ThemeToggle';
+import { UserAvatar } from '../ui/UserAvatar';
 import type { GlobalSearchResponse } from '../../types';
 
 interface NavItem {
@@ -36,6 +37,7 @@ const navItems: NavItem[] = [
   { to: '/repairs', label: 'Repairs', icon: Wrench, permission: 'repairs.view' },
   { to: '/reports', label: 'Reports', icon: FileBarChart2, permission: 'reports.view' },
   { to: '/audit-logs', label: 'Audit Logs', icon: History, permission: 'audit.view' },
+  { to: '/profile', label: 'My Profile', icon: UserIcon },
   { to: '/settings', label: 'System Settings', icon: Settings, permission: 'settings.manage' },
 ];
 
@@ -339,10 +341,21 @@ export const DashboardLayout: React.FC = () => {
               {user?.tenant?.name || 'Tenant'}
             </span>
             <ThemeToggle />
-            <div className="hidden sm:block text-right">
-              <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-tight">{user?.name}</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">{user?.roles?.[0] || 'User'}</p>
-            </div>
+            <Link
+              to="/profile"
+              title="Open personal profile settings"
+              className="flex items-center gap-2.5 rounded-lg px-2 py-1 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <UserAvatar
+                size="sm"
+                name={user?.name}
+                avatarUrl={user?.avatar_url}
+              />
+              <div className="hidden sm:block text-right">
+                <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-tight">{user?.name}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{user?.roles?.[0] || 'User'}</p>
+              </div>
+            </Link>
             <button
               type="button"
               onClick={handleLogout}

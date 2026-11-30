@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\FaultTypeController;
 use App\Http\Controllers\Api\V1\GlobalSearchController;
 use App\Http\Controllers\Api\V1\LocationController;
 use App\Http\Controllers\Api\V1\ManufacturerController;
+use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RepairJobController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SupplierController;
@@ -56,8 +57,23 @@ Route::prefix('v1')->group(function () {
         });
     });
 
+    // Signed private avatar delivery (guarded by HMAC temporary signature and version hash)
+    Route::get('profile/avatar/{user}', [ProfileController::class, 'serveAvatar'])
+        ->whereNumber('user')
+        ->name('api.v1.profile.avatar.show');
+
     // Authenticated API Routes
     Route::middleware(['auth:sanctum', 'active.session'])->group(function () {
+
+        // Personal Profile Management (strictly scoped to the authenticated user)
+        Route::prefix('profile')->group(function () {
+            Route::get('/', [ProfileController::class, 'show']);
+            Route::match(['put', 'patch'], '/', [ProfileController::class, 'update']);
+            Route::put('/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:profile-password');
+            Route::post('/avatar', [ProfileController::class, 'uploadAvatar'])->middleware('throttle:profile-avatar');
+            Route::delete('/avatar', [ProfileController::class, 'deleteAvatar'])->middleware('throttle:profile-avatar');
+            Route::patch('/preferences', [ProfileController::class, 'updatePreferences']);
+        });
 
         // Search & Dashboard
         Route::get('search', [GlobalSearchController::class, 'search']);

@@ -88,6 +88,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const updateUser = useCallback((nextUser: User) => {
+    setUser(nextUser);
+  }, []);
+
   const hasRole = useCallback(
     (role: string): boolean => {
       if (!user?.roles) return false;
@@ -115,6 +119,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         logout,
         refreshUser,
+        updateUser,
+        clearSession: clearAuth,
         hasRole,
         hasPermission,
       }}

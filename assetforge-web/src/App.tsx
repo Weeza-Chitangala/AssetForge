@@ -93,10 +93,18 @@ function App() {
               }
             />
             <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <SettingsPage key="profile" defaultTab="profile" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/settings"
               element={
-                <ProtectedRoute requiredPermission="settings.manage">
-                  <SettingsPage />
+                <ProtectedRoute>
+                  <SettingsPage key="settings" />
                 </ProtectedRoute>
               }
             />

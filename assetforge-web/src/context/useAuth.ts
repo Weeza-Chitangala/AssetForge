@@ -9,6 +9,8 @@ export interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  updateUser: (nextUser: User) => void;
+  clearSession: () => void;
   hasRole: (role: string) => boolean;
   hasPermission: (permission: string) => boolean;
 }

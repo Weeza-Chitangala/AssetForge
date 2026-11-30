@@ -6,6 +6,8 @@ export interface ThemeContextValue {
   resolvedTheme: 'light' | 'dark';
   setTheme: (mode: ThemeMode) => void;
   toggleTheme: () => void;
+  syncing: boolean;
+  syncError: string | null;
 }
 
 export const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);

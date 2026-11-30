@@ -12,7 +12,10 @@ export interface User {
   email: string;
   employee_number?: string | null;
   job_title?: string | null;
+  phone?: string | null;
   status: string;
+  avatar_url?: string | null;
+  has_avatar?: boolean;
   tenant: { id: string; name?: string | null };
   organization: { id: string | null; name?: string | null };
   company: { id: string | null; name?: string | null };
@@ -23,6 +26,23 @@ export interface User {
   theme_preference?: ThemeMode | null;
   created_at?: string;
   updated_at?: string;
+}
+
+export interface ProfileUpdatePayload {
+  name: string;
+  job_title: string | null;
+  phone: string | null;
+}
+
+export interface PasswordChangePayload {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export interface PasswordChangeResult {
+  message: string;
+  requires_relogin: boolean;
 }
 
 export interface PaginationMeta {

@@ -4,13 +4,14 @@ import App from '../App';
 
 const mockGet = vi.fn();
 const mockPost = vi.fn();
+const mockPatch = vi.fn();
 
 vi.mock('../services/api', () => ({
   default: {
     get: (...args: unknown[]) => mockGet(...args),
     post: (...args: unknown[]) => mockPost(...args),
     put: vi.fn(),
-    patch: vi.fn(),
+    patch: (...args: unknown[]) => mockPatch(...args),
     delete: vi.fn(),
   },
   downloadBlob: vi.fn(),
@@ -89,6 +90,8 @@ describe('AssetForge Per-User Theme System', () => {
     stubMatchMedia(false);
     mockGet.mockReset();
     mockPost.mockReset();
+    mockPatch.mockReset();
+    mockPatch.mockResolvedValue({ data: { success: true } });
     window.history.pushState({}, '', '/dashboard');
   });
 
@@ -222,5 +225,40 @@ describe('AssetForge Per-User Theme System', () => {
     expect(localStorage.getItem('assetforge_theme_user_202')).toBe('system');
     expect(systemRadio).toHaveAttribute('aria-checked', 'true');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(mockPatch).toHaveBeenCalledWith('/profile/preferences', { theme_preference: 'system' });
+  });
+
+  it('prioritises server theme_preference over stale localStorage and reverts if API sync fails', async () => {
+    localStorage.setItem('assetforge_token', 'token-user-1');
+    localStorage.setItem('assetforge_theme_user_101', 'light');
+    mockGet.mockImplementation((url: string) => {
+      if (url === '/auth/me') {
+        return Promise.resolve({ data: { data: { ...userOne, theme_preference: 'dark' } } });
+      }
+      if (url === '/dashboard/summary') {
+        return Promise.resolve({ data: { data: dashboardPayload } });
+      }
+      return Promise.resolve({ data: { data: [] } });
+    });
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Executive ITAM Dashboard')).toBeInTheDocument();
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+    });
+    expect(localStorage.getItem('assetforge_theme_user_101')).toBe('dark');
+
+    // Simulate backend failure when toggling back to light -> reverts to dark cleanly
+    mockPatch.mockRejectedValueOnce({
+      response: { status: 500, data: { message: 'Unable to save preference.' } },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }));
+
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+      expect(localStorage.getItem('assetforge_theme_user_101')).toBe('dark');
+    });
   });
 });
